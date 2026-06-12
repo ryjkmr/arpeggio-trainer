@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1-3-5-7 分解練習</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="panel">
+        <div class="heading">
+          <p class="eyebrow">Code Breakdown Practice</p>
+          <h1>1-3-5-7 ランダム表ジェネレーター</h1>
+          <p class="lead">
+            4列 x N行の表を生成します。各コマは 1・3・5・7 を重複なしで並べ替えた4桁です。
+          </p>
+        </div>
+
+        <form id="controls" class="controls">
+          <label class="field">
+            <span>N（行数）</span>
+            <input id="rowCount" name="rowCount" type="number" min="1" max="200" value="3" />
+          </label>
+
+          <fieldset class="field checkbox-group">
+            <legend>先頭数字（複数可）</legend>
+            <div class="checkbox-list">
+              <label class="checkbox-option">
+                <input type="checkbox" name="startingDigits" value="1" checked />
+                <span>1</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="startingDigits" value="3" checked />
+                <span>3</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="startingDigits" value="5" />
+                <span>5</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="startingDigits" value="7" />
+                <span>7</span>
+              </label>
+            </div>
+            <small>オンにした数字だけ先頭に使います</small>
+          </fieldset>
+
+          <label class="field">
+            <span>何コマごとに数字を変えるか</span>
+            <input id="repeatCount" name="repeatCount" type="number" min="1" max="50" value="4" />
+            <small>2なら同じ4桁を2コマ連続で表示</small>
+          </label>
+
+          <div class="actions">
+            <button type="submit">生成する</button>
+          </div>
+        </form>
+
+        <p id="message" class="message" aria-live="polite"></p>
+      </section>
+
+      <section class="sheet-wrap">
+        <div class="sheet-header">
+          <h2>生成結果</h2>
+          <p id="summary"></p>
+        </div>
+        <div id="sheet" class="sheet" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="cell-template">
+      <div class="cell"></div>
+    </template>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
