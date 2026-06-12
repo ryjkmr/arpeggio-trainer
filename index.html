@@ -19,8 +19,15 @@
 
         <form id="controls" class="controls">
           <label class="field">
+            <span>曲プリセット</span>
+            <select id="songPreset" name="songPreset"></select>
+            <small id="presetHelp">「空欄」を選ぶと上段のコード欄を自由に入力できます</small>
+          </label>
+
+          <label class="field">
             <span>N（行数）</span>
             <input id="rowCount" name="rowCount" type="number" min="1" max="200" value="3" />
+            <small id="rowCountHelp">空欄モードでは指定した行数で生成します</small>
           </label>
 
           <fieldset class="field checkbox-group">
@@ -70,9 +77,13 @@
     </main>
 
     <template id="cell-template">
-      <div class="cell"></div>
+      <div class="cell">
+        <input class="cell-chord" type="text" placeholder="Code" aria-label="コード" />
+        <div class="cell-digits"></div>
+      </div>
     </template>
 
+    <script src="./song-library.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

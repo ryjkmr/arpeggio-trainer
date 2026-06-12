@@ -1,0 +1,61 @@
+const SONG_LIBRARY = {
+  blank: {
+    label: "空欄",
+    chords: [],
+  },
+  cycling: {
+    label: "循環進行",
+    chords: ["Cmaj7", "Am7", "Dm7", "G7", "Cmaj7", "Am7", "Dm7", "G7"],
+  },
+  canon: {
+    label: "カノン進行",
+    chords: ["C", "G", "Am", "Em", "F", "C", "F", "G"],
+  },
+  blues: {
+    label: "12小節ブルース",
+    chords: ["C7", "F7", "C7", "C7", "F7", "F7", "C7", "C7", "G7", "F7", "C7", "G7"],
+  },
+  jazzBluesF: {
+    label: "Jazz Blues in F",
+    chords: ["F7", "Bb7", "F7", "Cm7/F7", "Bb7", "Bdim", "F7", "Am7/D7", "Gm7", "C7","F7/D7","Gm7/C7"],
+  },
+  autumnLeaves: {
+    label: "Jazz Standard in G minor",
+    chords: [
+      "Cm7",
+      "F7",
+      "BbM7",
+      "EbM7",
+      "Am7b5",
+      "D7",
+      "Gm",
+      "Gm",
+      "Cm7",
+      "F7",
+      "BbM7",
+      "EbM7",
+      "Am7b5",
+      "D7",
+      "Gm",
+      "Gm",
+      "Am7b5",
+      "D7",
+      "Gm",
+      "G",
+      "Cm7",
+      "F7",
+      "BbM7",
+      "EbM7",
+      "Am7b5",
+      "D7",
+      "Gm7/Gb7",
+      "Fm7/E7",
+      "Am7b5",
+      "D7",
+      "Gm",
+      "Gm",
+    ],
+  },
+};
+
+window.SONG_LIBRARY = SONG_LIBRARY;

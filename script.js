@@ -1,9 +1,18 @@
 const DIGITS = ["1", "3", "5", "7"];
 const COLUMN_COUNT = 4;
 const STORAGE_KEY = "practice-grid-settings";
+const songLibrary = window.SONG_LIBRARY ?? {
+  blank: {
+    label: "空欄",
+    chords: [],
+  },
+};
 
 const form = document.getElementById("controls");
+const songPresetSelect = document.getElementById("songPreset");
+const presetHelp = document.getElementById("presetHelp");
 const rowCountInput = document.getElementById("rowCount");
+const rowCountHelp = document.getElementById("rowCountHelp");
 const repeatCountInput = document.getElementById("repeatCount");
 const startingDigitInputs = Array.from(
   document.querySelectorAll('input[name="startingDigits"]')
@@ -45,8 +54,7 @@ function formatCode(code) {
   return code.split("").join("-");
 }
 
-function buildCells(rowCount, startDigits, repeatCount) {
-  const totalCells = rowCount * COLUMN_COUNT;
+function buildDigitSequence(totalCells, startDigits, repeatCount) {
   const cells = [];
 
   while (cells.length < totalCells) {
@@ -63,6 +71,13 @@ function buildCells(rowCount, startDigits, repeatCount) {
   return cells;
 }
 
+function buildCellData(totalCells, digitSequence, chords = []) {
+  return Array.from({ length: totalCells }, (_, index) => ({
+    chord: chords[index] ?? "",
+    digits: digitSequence[index],
+  }));
+}
+
 function renderSheet(cells) {
   sheet.replaceChildren();
 
@@ -70,7 +85,10 @@ function renderSheet(cells) {
 
   cells.forEach((value) => {
     const cell = cellTemplate.content.firstElementChild.cloneNode(true);
-    cell.textContent = formatCode(value);
+    const chordInput = cell.querySelector(".cell-chord");
+    const digits = cell.querySelector(".cell-digits");
+    chordInput.value = value.chord;
+    digits.textContent = formatCode(value.digits);
     fragment.appendChild(cell);
   });
 
@@ -82,8 +100,36 @@ function setMessage(text = "") {
 }
 
 function saveSettings(rowCount, startDigits, repeatCount) {
-  const payload = JSON.stringify({ rowCount, startDigits, repeatCount });
+  const payload = JSON.stringify({
+    rowCount,
+    startDigits,
+    repeatCount,
+    songPreset: songPresetSelect.value,
+  });
   localStorage.setItem(STORAGE_KEY, payload);
+}
+
+function populateSongPresets() {
+  const options = Object.entries(songLibrary).map(([key, preset]) => {
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = preset.label;
+    return option;
+  });
+
+  songPresetSelect.replaceChildren(...options);
+}
+
+function updatePresetUi() {
+  const isBlank = songPresetSelect.value === "blank";
+  rowCountInput.readOnly = !isBlank;
+  rowCountInput.setAttribute("aria-readonly", String(!isBlank));
+  rowCountHelp.textContent = isBlank
+    ? "空欄モードでは指定した行数で生成します"
+    : "曲プリセット選択時はコマ数に合わせて自動設定します";
+  presetHelp.textContent = isBlank
+    ? "「空欄」を選ぶと上段のコード欄を自由に入力できます"
+    : "生成時にプリセットのコード進行を上段へ自動入力します";
 }
 
 function loadSettings() {
@@ -110,18 +156,29 @@ function loadSettings() {
         input.checked = savedDigits.includes(input.value);
       });
     }
+
+    if (typeof parsed.songPreset === "string" && parsed.songPreset in songLibrary) {
+      songPresetSelect.value = parsed.songPreset;
+    }
   } catch {
     localStorage.removeItem(STORAGE_KEY);
   }
+}
+
+function getPresetChords() {
+  const preset = songLibrary[songPresetSelect.value] ?? songLibrary.blank;
+  return [...preset.chords];
 }
 
 function handleSubmit(event) {
   event.preventDefault();
 
   try {
-    const rowCount = Number.parseInt(rowCountInput.value, 10);
     const repeatCount = Number.parseInt(repeatCountInput.value, 10);
     const startDigits = getSelectedStartingDigits();
+    const presetChords = getPresetChords();
+    const isBlankPreset = songPresetSelect.value === "blank";
+    let rowCount = Number.parseInt(rowCountInput.value, 10);
 
     if (!Number.isInteger(rowCount) || rowCount < 1) {
       throw new Error("N は1以上の整数で指定してください。");
@@ -131,10 +188,17 @@ function handleSubmit(event) {
       throw new Error("何コマごとに変えるかは1以上の整数で指定してください。");
     }
 
-    const cells = buildCells(rowCount, startDigits, repeatCount);
+    if (!isBlankPreset) {
+      rowCount = Math.max(1, Math.ceil(presetChords.length / COLUMN_COUNT));
+      rowCountInput.value = String(rowCount);
+    }
+
+    const totalCells = rowCount * COLUMN_COUNT;
+    const digitSequence = buildDigitSequence(totalCells, startDigits, repeatCount);
+    const cells = buildCellData(totalCells, digitSequence, presetChords);
     renderSheet(cells);
     saveSettings(rowCount, startDigits, repeatCount);
-    summary.textContent = `${rowCount}行 × ${COLUMN_COUNT}列 / 全${cells.length}コマ / 先頭数字: ${startDigits.join(", ")} / ${repeatCount}コマごとに切替`;
+    summary.textContent = `${rowCount}行 × ${COLUMN_COUNT}列 / 全${cells.length}コマ / 先頭数字: ${startDigits.join(", ")} / ${repeatCount}コマごとに切替 / 曲: ${songLibrary[songPresetSelect.value].label}`;
     setMessage("");
   } catch (error) {
     summary.textContent = "";
@@ -144,5 +208,8 @@ function handleSubmit(event) {
 }
 
 form.addEventListener("submit", handleSubmit);
+songPresetSelect.addEventListener("change", updatePresetUi);
+populateSongPresets();
 loadSettings();
+updatePresetUi();
 handleSubmit(new Event("submit"));
