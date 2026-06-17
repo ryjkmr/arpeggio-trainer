@@ -1,6 +1,6 @@
 # 1-3-5-7 Practice Grid
 
-1・3・5・7 の並び替えを使ったコード分解練習用のシンプルなWebアプリです。
+1・3・5・7 の並び替えを使ったコード分解練習用のWebアプリです。
 
 ## Features
 
@@ -12,15 +12,15 @@
 - 曲プリセットを `song-library.js` で管理
 
 ## Usage
-
-1. `index.html` をブラウザで開きます。
+1. github pages:https://ryjkmr.github.io/arpeggio-trainer/ を開くか、
+ローカルに保存した`index.html` をブラウザで開きます。
 2. `N`、先頭数字、繰り返し数、必要なら曲プリセットを選びます。
 3. `生成する` を押します。
 4. `空欄` プリセットでは、各コマ上段のコード欄を自由に編集できます。
 
 ## Song Presets
 
-曲プリセットは `song-library.js` に定義しています。
+曲プリセットは `song-library.js` に定義しています。単純に小節毎のコードを羅列しているだけです。
 
 ## License
 
