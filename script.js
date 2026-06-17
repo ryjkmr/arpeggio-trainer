@@ -57,6 +57,12 @@ function formatCode(code) {
 function buildDigitSequence(totalCells, startDigits, repeatCount) {
   const cells = [];
 
+  if (repeatCount === 0) {
+    const startDigit = startDigits[Math.floor(Math.random() * startDigits.length)];
+    const code = createCode(startDigit);
+    return Array.from({ length: totalCells }, () => code);
+  }
+
   while (cells.length < totalCells) {
     const startDigit = startDigits[Math.floor(Math.random() * startDigits.length)];
     const code = createCode(startDigit);
@@ -184,8 +190,8 @@ function handleSubmit(event) {
       throw new Error("N は1以上の整数で指定してください。");
     }
 
-    if (!Number.isInteger(repeatCount) || repeatCount < 1) {
-      throw new Error("何コマごとに変えるかは1以上の整数で指定してください。");
+    if (!Number.isInteger(repeatCount) || repeatCount < 0) {
+      throw new Error("何コマごとに変えるかは0以上の整数で指定してください。");
     }
 
     if (!isBlankPreset) {
@@ -198,7 +204,8 @@ function handleSubmit(event) {
     const cells = buildCellData(totalCells, digitSequence, presetChords);
     renderSheet(cells);
     saveSettings(rowCount, startDigits, repeatCount);
-    summary.textContent = `${rowCount}行 × ${COLUMN_COUNT}列 / 全${cells.length}コマ / 先頭数字: ${startDigits.join(", ")} / ${repeatCount}コマごとに切替 / 曲: ${songLibrary[songPresetSelect.value].label}`;
+    const repeatLabel = repeatCount === 0 ? "最後まで固定" : `${repeatCount}コマごとに切替`;
+    summary.textContent = `${rowCount}行 × ${COLUMN_COUNT}列 / 全${cells.length}コマ / 先頭数字: ${startDigits.join(", ")} / ${repeatLabel} / 曲: ${songLibrary[songPresetSelect.value].label}`;
     setMessage("");
   } catch (error) {
     summary.textContent = "";
